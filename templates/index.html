@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume AI — talk to your resume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">◆</div>
+        <div>
+          <h1>Resume AI</h1>
+          <p class="tagline">Talk to your resume</p>
+        </div>
+      </div>
+
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept=".pdf,.docx,.txt,.md" hidden />
+        <div class="drop-inner">
+          <div class="drop-icon">⇪</div>
+          <p><strong>Upload resume</strong></p>
+          <p class="muted">PDF, DOCX or TXT — drag & drop or click</p>
+        </div>
+      </div>
+
+      <details class="paste">
+        <summary>or paste text</summary>
+        <textarea id="paste-text" placeholder="Paste your resume text here..."></textarea>
+        <button class="btn small" id="paste-btn">Use pasted text</button>
+      </details>
+
+      <div class="resume-status" id="resume-status">No resume loaded yet.</div>
+
+      <div class="tools">
+        <p class="tools-label">One-click tools</p>
+        <button class="tool-btn" data-tool="analyze">📊 Analyze &amp; score</button>
+        <button class="tool-btn" data-tool="improve">✨ Improve bullets</button>
+        <button class="tool-btn" data-tool="recruiter">🧑‍💼 Recruiter view</button>
+        <button class="tool-btn" data-tool="tailor">🎯 Tailor to a job</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="dot" id="conn-dot"></span>
+        <span id="conn-text">checking connection…</span>
+      </div>
+    </aside>
+
+    <!-- Chat -->
+    <main class="chat">
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="bubble">
+            <p>Hi! Upload or paste your resume, then ask me anything about it — or use a one-click tool on the left.</p>
+            <p class="muted">Try: “What are my strongest skills?”, “Would you hire me?”, “What should I fix?”</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Ask anything about the resume…"></textarea>
+        <button id="send" class="btn send">Send</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal for the "Tailor to a job" description -->
+  <div class="modal-backdrop" id="jd-modal" hidden>
+    <div class="modal">
+      <h3>Paste the job description</h3>
+      <textarea id="jd-text" rows="8" placeholder="Paste the job posting here…"></textarea>
+      <div class="modal-actions">
+        <button class="btn ghost" id="jd-cancel">Cancel</button>
+        <button class="btn" id="jd-go">Tailor resume</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
