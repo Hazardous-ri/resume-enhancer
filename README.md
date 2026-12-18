@@ -91,7 +91,34 @@ The bottom-left dot shows the connection: **green** = key detected,
 
 ---
 
-## How it works (for your portfolio write-up)
+## Architecture
+
+```mermaid
+flowchart LR
+  browser["Browser UI<br/>resume + chat state in memory"]
+  flask["Flask routes<br/>upload, chat, one-click tools"]
+  parser["PDF / DOCX / text parser"]
+  prompts["Prompt builder"]
+  adapter["Provider adapter<br/>Anthropic or OpenAI-compatible"]
+  model["Configured model API"]
+
+  browser -->|upload| flask
+  flask --> parser
+  parser -->|extracted text| browser
+  browser -->|resume + messages| flask
+  flask --> prompts
+  prompts --> adapter
+  adapter --> model
+  model -->|streamed response| adapter
+  adapter -->|server-sent events| browser
+```
+
+Resume text is held in browser memory and sent to the Flask server with chat/tool
+requests; the server includes it in the prompt sent to the configured model
+provider. The API key stays in the server-side `.env`, but resume content is
+shared with that provider. There is no database or persistent resume store.
+
+## Component map
 
 | File | What it does |
 |------|--------------|
