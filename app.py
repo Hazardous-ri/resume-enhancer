@@ -81,12 +81,20 @@ def chat():
     if not isinstance(messages, list) or not messages:
         return jsonify({"error": "No messages provided."}), 400
 
-    system = prompts.build_system(resume)
+    # Only pass well-formed user/assistant turns on to the LLM. Anything else
+    # (non-dict items, "system" or unknown roles) is dropped instead of
+    # crashing the request or overriding the server's system prompt.
     clean = [
-        {"role": m.get("role", "user"), "content": str(m.get("content", ""))}
+        {"role": m["role"], "content": str(m["content"])}
         for m in messages
-        if m.get("content")
+        if isinstance(m, dict)
+        and m.get("role") in ("user", "assistant")
+        and m.get("content")
     ]
+    if not clean or clean[-1]["role"] != "user":
+        return jsonify({"error": "The last message must be from the user."}), 400
+
+    system = prompts.build_system(str(resume))
 
     return _sse(lambda: llm.stream_reply(system, clean))
 
@@ -114,4 +122,7 @@ def tool():
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "5000"))
     print(f"\n  Resume AI running at  http://127.0.0.1:{port}\n")
-    app.run(host="127.0.0.1", port=port, debug=True, threaded=True)
+    # The Werkzeug debugger allows running code from the browser, so keep it
+    # opt-in: set FLASK_DEBUG=1 in .env while developing.
+    debug = os.getenv("FLASK_DEBUG", "0").lower() in ("1", "true", "yes")
+    app.run(host="127.0.0.1", port=port, debug=debug, threaded=True)
